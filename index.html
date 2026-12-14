@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Page</title>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; }
+        input { display: block; width: 100%; margin: 10px 0; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; width: 100%; }
+        button:hover { background: #0056b3; }
+        #welcomeDiv { display: none; text-align: center; }
+        .error { color: red; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<!-- Login Form -->
+<div id="loginDiv">
+    <h2>Login</h2>
+    <form id="loginForm" onsubmit="return handleLogin(event);">
+        <input type="email" id="email" placeholder="Email" required />
+        <input type="password" id="password" placeholder="Password" required />
+        
+        <!-- Google reCAPTCHA v2 - REPLACE WITH YOUR SITE KEY -->
+        <div class="g-recaptcha" data-sitekey="6LcYP0UuAAAAAMDuc1UY965Rpb6GXi_f81dSCIBL"></div>
+        
+        <p id="errorMsg" class="error"></p>
+        <button type="submit">Login</button>
+    </form>
+</div>
+
+<!-- Welcome Section (Hidden by default) -->
+<div id="welcomeDiv">
+    <h2>Welcome!</h2>
+    <p>You have successfully logged in.</p>
+    <button onclick="handleLogout()">Logout</button>
+</div>
+
+<script>
+    // Check session on page load
+    window.onload = function() {
+        if (sessionStorage.getItem('loggedIn') === 'true') {
+            showWelcome();
+        }
+    };
+
+    function handleLogin(event) {
+        event.preventDefault();
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const errorMsg = document.getElementById('errorMsg');
+        
+        // Check reCAPTCHA
+        const recaptchaResponse = grecaptcha.getResponse();
+        if (recaptchaResponse.length === 0) {
+            errorMsg.textContent = 'Please complete the reCAPTCHA';
+            return false;
+        }
+        
+        // Simple validation (demo only - no server verification in this single file)
+        if (email && password) {
+            // Store session
+            sessionStorage.setItem('loggedIn', 'true');
+            sessionStorage.setItem('userEmail', email);
+            showWelcome();
+        } else {
+            errorMsg.textContent = 'Invalid credentials';
+        }
+        
+        return false;
+    }
+
+    function handleLogout() {
+        // Clear session
+        sessionStorage.removeItem('loggedIn');
+        sessionStorage.removeItem('userEmail');
+        
+        // Reset form and captcha
+        document.getElementById('loginForm').reset();
+        if (typeof grecaptcha !== 'undefined') {
+            grecaptcha.reset();
+        }
+        document.getElementById('errorMsg').textContent = '';
+        
+        // Show login, hide welcome
+        document.getElementById('loginDiv').style.display = 'block';
+        document.getElementById('welcomeDiv').style.display = 'none';
+    }
+
+    function showWelcome() {
+        document.getElementById('loginDiv').style.display = 'none';
+        document.getElementById('welcomeDiv').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
