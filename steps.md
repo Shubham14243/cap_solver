@@ -1,5 +1,11 @@
 # Setup
 
+### Step 0 - Download the Model
+```
+model name = model-2.0.pt
+
+url - https://drive.google.com/file/d/18IyUtQY9NRThTUTJzmu1o0zj2EVt_gZq/view?usp=sharing
+```
 
 ### Step 1 - Installation
 ```
